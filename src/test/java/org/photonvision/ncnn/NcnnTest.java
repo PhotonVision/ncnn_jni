@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
@@ -34,7 +35,9 @@ import org.photonvision.ncnn.NcnnJNI.NcnnResult;
 import org.photonvision.ncnn.NcnnJNI.NcnnSource;
 
 public class NcnnTest {
-    public void testModel(String binPath, String paramPath, String imagePath, int modelVersion) {
+
+    @BeforeAll
+    public static void initEnvironment() {
         try {
             CombinedRuntimeLoader.loadLibraries(NcnnTest.class, Core.NATIVE_LIBRARY_NAME);
 
@@ -47,33 +50,39 @@ public class NcnnTest {
                     Files.exists(localSo),
                     "Native library not found at " + localSo + " (run the native build first)");
             System.load(localSo.toString());
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to initialize environment", e);
+        }
+    }
 
-            System.out.println("Loading image: " + imagePath);
-            Mat img = Imgcodecs.imread(imagePath);
+    private long createDetector(String binPath, String paramPath, int modelVersion) {
+        System.out.println("Creating NCNN detector");
+        long ptr = NcnnJNI.create(binPath, paramPath, modelVersion, NcnnSource.CPU.value());
+        if (ptr == 0) {
+            throw new RuntimeException("Failed to create NCNN detector");
+        }
+        System.out.println("NCNN detector created: " + ptr);
+        return ptr;
+    }
 
-            if (img.empty()) {
-                throw new RuntimeException("Failed to load image");
-            }
+    private Mat loadImage(String imagePath) {
+        System.out.println("Loading image: " + imagePath);
+        Mat img = Imgcodecs.imread(imagePath);
+        if (img.empty()) {
+            throw new RuntimeException("Failed to load image: " + imagePath);
+        }
+        System.out.println("Image loaded: " + img.size() + " " + img.type());
+        return img;
+    }
 
-            System.out.println("Image loaded: " + img.size() + " " + img.type());
+    private double runDetection(long ptr, Mat img, String imagePath, boolean saveResult) {
+        long startTime = System.nanoTime();
+        NcnnResult[] ret = NcnnJNI.detect(ptr, img.getNativeObjAddr(), 0.25f, 0.45f);
+        long endTime = System.nanoTime();
+        double duration = (endTime - startTime) / 1_000_000.0;
 
-            System.out.println("Creating NCNN detector");
-
-            long ptr = NcnnJNI.create(binPath, paramPath, modelVersion, NcnnSource.CPU.value());
-
-            if (ptr == 0) {
-                throw new RuntimeException("Failed to create NCNN detector");
-            }
-
-            System.out.println("NCNN detector created: " + ptr);
-
-            NcnnResult[] ret = NcnnJNI.detect(ptr, img.getNativeObjAddr(), 0.25f, 0.45f);
-
+        if (saveResult) {
             System.out.println("Detection results: " + Arrays.toString(ret));
-
-            System.out.println("Releasing NCNN detector");
-            NcnnJNI.destroy(ptr);
-
             for (NcnnResult result : ret) {
                 System.out.println("Result: " + result);
 
@@ -98,16 +107,79 @@ public class NcnnTest {
             // Save the image with results
             Imgcodecs.imwrite(newImagePath, img);
             System.out.println("Results written to image and saved as " + newImagePath);
-        } catch (IOException e) {
-            e.printStackTrace();
         }
+
+        return duration;
     }
 
     @Test
     public void testYoloV8With320Res() {
         String binPath = "src/test/resources/models/yolov8-320.ncnn.bin";
         String paramPath = "src/test/resources/models/yolov8-320.ncnn.param";
+        String imagePath = "src/test/resources/images/bus320.jpg";
 
-        testModel(binPath, paramPath, "src/test/resources/images/bus320.jpg", 1);
+        long ptr = createDetector(binPath, paramPath, 1);
+        try {
+            Mat img = loadImage(imagePath);
+            runDetection(ptr, img, imagePath, true);
+        } finally {
+            System.out.println("Releasing NCNN detector");
+            NcnnJNI.destroy(ptr);
+        }
+    }
+
+    @Test
+    public void benchmarkYoloV8WithSkateboarder() {
+        String binPath = "src/test/resources/models/yolov8-320.ncnn.bin";
+        String paramPath = "src/test/resources/models/yolov8-320.ncnn.param";
+        String imagePath = "src/test/resources/images/skateboarder.jpg";
+        
+        int iterations = Integer.getInteger("benchmark.iterations", 300);
+        int warmup = 5;
+        int totalIterations = iterations + warmup;
+
+        long ptr = createDetector(binPath, paramPath, 1);
+        try {
+            Mat img = loadImage(imagePath);
+            double[] durations = new double[iterations];
+
+            System.out.println("Starting benchmark with " + warmup + " warmup iterations and " + iterations + " actual iterations.");
+
+            for (int i = 0; i < totalIterations; i++) {
+                double duration = runDetection(ptr, img, imagePath, false);
+                if (i >= warmup) {
+                    durations[i - warmup] = duration;
+                }
+            }
+
+            double sum = 0;
+            double min = Double.MAX_VALUE;
+            double max = Double.MIN_VALUE;
+
+            for (double d : durations) {
+                sum += d;
+                if (d < min) min = d;
+                if (d > max) max = d;
+            }
+
+            double avg = sum / iterations;
+            
+            Arrays.sort(durations);
+            double median = durations.length % 2 == 0
+                    ? (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2.0
+                    : durations[durations.length / 2];
+
+            System.out.println("\n--- Benchmark Results ---");
+            System.out.printf("Iterations: %d%n", iterations);
+            System.out.printf("Avg Time: %.2f ms%n", avg);
+            System.out.printf("Median Time: %.2f ms%n", median);
+            System.out.printf("Min Time: %.2f ms%n", min);
+            System.out.printf("Max Time: %.2f ms%n", max);
+            System.out.println("-------------------------");
+
+        } finally {
+            System.out.println("Releasing NCNN detector");
+            NcnnJNI.destroy(ptr);
+        }
     }
 }
