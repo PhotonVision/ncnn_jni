@@ -23,8 +23,8 @@ import org.opencv.core.Size;
 
 public class NcnnJNI {
     public static enum NcnnSource {
-        RUBIK(1),
-        CPU(2);
+        CPU(1),
+        VULKAN(2); // TODO: see if vulkan is worth pursuing
 
         private int value = 0;
 
@@ -101,14 +101,15 @@ public class NcnnJNI {
     /**
      * Create a NcnnJNI instance with the specified model path.
      *
-     * @param modelPath Absolute path to the model file
+     * @param binPath Absolute path to the ncnn model bin file.
+     * @param paramPath Absolute path to the ncnn model param file.
      * @param version The version of the model. This should be the ordinal from the ModelVersion enum.
      *     If this enum changes, it should be changed in the JNI as well.
      * @param source The source Ncnn should use to run models. If this enum changes, it should be
      *     changed in the JNI as well.
      * @return A pointer to a struct with the ncnn detector instance.
      */
-    public static native long create(String modelPath, int version, int source);
+    public static native long create(String binPath, String paramPath, int version, int source);
 
     /**
      * Destroy the NcnnJNI instance.
@@ -128,12 +129,4 @@ public class NcnnJNI {
      */
     public static native NcnnResult[] detect(
             long detectorPtr, long imagePtr, double boxThresh, double nmsThreshold);
-
-    /**
-     * Check model quantization.
-     *
-     * @param detectorPtr The pointer to the ncnn detector instance.
-     * @return A boolean indicating whether the model is quantized.
-     */
-    public static native boolean isQuantized(long detectorPtr);
 }

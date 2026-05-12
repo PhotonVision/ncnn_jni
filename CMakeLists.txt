@@ -4,6 +4,8 @@ project(ncnn_jni LANGUAGES CXX)
 
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
@@ -73,43 +75,24 @@ message("Depending on opencv ${OPENCV_LIB_PATH}")
 
 include(GNUInstallDirs)
 
-set(TFLITE_VERSION "v2.19.0")
+set(NCNN_COMMIT_HASH "8c18666821ebdcab666e1d4127f153aa45263bbc")
 
-# TensorFlow Lite's CMake build expects these options to be set before the
-# subdirectory is added.
-set(TFLITE_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
-set(TFLITE_ENABLE_LABEL_IMAGE OFF CACHE BOOL "" FORCE)
-set(TFLITE_ENABLE_GPU OFF CACHE BOOL "" FORCE)
-set(TFLITE_ENABLE_NNAPI OFF CACHE BOOL "" FORCE)
-set(TFLITE_ENABLE_MMAP ON CACHE BOOL "" FORCE)
-set(TFLITE_ENABLE_XNNPACK OFF CACHE BOOL "" FORCE)
+# Configure NCNN build options before fetching
+set(NCNN_BUILD_EXAMPLES OFF CACHE BOOL "build examples" FORCE)
+set(NCNN_BUILD_TOOLS OFF CACHE BOOL "build tools" FORCE)
+set(NCNN_BUILD_TESTS OFF CACHE BOOL "build tests" FORCE)
+set(NCNN_SHARED_LIB OFF CACHE BOOL "build shared library" FORCE)
+set(NCNN_VULKAN ON CACHE BOOL "build with vulkan compute support" FORCE)
+set(NCNN_INT8 ON CACHE BOOL "build with int8 support" FORCE)
 
 FetchContent_Declare(
-    tensorflowlite_src
-    URL
-        https://github.com/tensorflow/tensorflow/archive/refs/tags/${TFLITE_VERSION}.zip
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    ncnn
+    GIT_REPOSITORY https://github.com/Tencent/ncnn.git
+    GIT_TAG        ${NCNN_COMMIT_HASH}
+    GIT_PROGRESS   TRUE
+    GIT_SUBMODULES_RECURSE TRUE
 )
-FetchContent_MakeAvailable(tensorflowlite_src)
-
-add_subdirectory(
-    "${tensorflowlite_src_SOURCE_DIR}/tensorflow/lite/c"
-    "${CMAKE_CURRENT_BINARY_DIR}/tensorflow-lite-c"
-    EXCLUDE_FROM_ALL
-)
-
-# TensorFlow Lite's CMakeLists currently doesn't link Abseil's newer logging
-# implementation into `tensorflow-lite` when building shared libraries, which
-# can leave `absl::log_internal::*` symbols undefined at runtime.
-#
-# When the C API library depends on `tensorflow-lite`, the dynamic loader may
-# fail with e.g.:
-#   undefined symbol: absl::lts_20230802::log_internal::kCharNull
-#
-# Ensure the required Abseil logging objects are part of the link.
-if(BUILD_SHARED_LIBS AND TARGET tensorflow-lite)
-    target_link_libraries(tensorflow-lite PUBLIC absl::log_internal_message)
-endif()
+FetchContent_MakeAvailable(ncnn)
 
 file(GLOB NATIVE_SOURCES CONFIGURE_DEPENDS src/main/native/cpp/*.cpp)
 
@@ -122,7 +105,6 @@ target_include_directories(
         ${OPENCV_INCLUDE_PATH}
         ${JNI_INCLUDE_DIR}
         ${JNI_MD_INCLUDE_DIR}
-        ${tensorflowlite_src_SOURCE_DIR}
 )
 
 target_link_libraries(
@@ -130,7 +112,7 @@ target_link_libraries(
     PRIVATE
         Threads::Threads
         ${OPENCV_LIB_PATH}
-        tensorflowlite_c
+        ncnn
         ${CMAKE_DL_LIBS}
 )
 
