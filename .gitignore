@@ -1,5 +1,5 @@
-build
-cmake_build
+build*
+cmake_build*
 .gradle
 *.vscode
 bin
@@ -15,3 +15,5 @@ shell.nix
 compile_commands.json
 
 src/test/resources/images/bus_with_results.jpg
+.env
+*.sh
