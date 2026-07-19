@@ -168,7 +168,7 @@ std::vector<DetectionResult> detect_ncnn_model(NcnnModelData* model_data,
     result.push_back(dr);
   }
 
-  int top_k = std::min((int)result.size(), TOP_K);
+  int top_k = std::min(static_cast<int>(result.size()), TOP_K);
 
   sort_top_k(result, top_k);
 

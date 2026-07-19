@@ -130,9 +130,9 @@ public class NcnnTest {
 
     @Test
     public void testYoloV8With640Res() {
-        String binPath = resourcePath("models", "yolov8-320.ncnn.bin");
-        String paramPath = resourcePath("models", "yolov8-320.ncnn.param");
-        String imagePath = resourcePath("images", "bus320.jpg");
+        String binPath = resourcePath("models", "yolov8-640.ncnn.bin");
+        String paramPath = resourcePath("models", "yolov8-640.ncnn.param");
+        String imagePath = resourcePath("images", "bus640.jpg");
 
         long ptr = createDetector(binPath, paramPath, 1);
         try {
@@ -144,11 +144,10 @@ public class NcnnTest {
         }
     }
 
-    @Test
-    public void benchmarkYoloV8WithSkateboarder() {
+    private void testYOLOV8Res320OnImage(String imgName) {
         String binPath = resourcePath("models", "yolov8-320.ncnn.bin");
         String paramPath = resourcePath("models", "yolov8-320.ncnn.param");
-        String imagePath = resourcePath("images", "bus320.jpg");
+        String imagePath = resourcePath("images", imgName);
 
         int iterations = Integer.getInteger("benchmark.iterations", 300);
         int warmup = 5;
@@ -167,7 +166,7 @@ public class NcnnTest {
                             + " actual iterations.");
 
             for (int i = 0; i < totalIterations; i++) {
-                double duration = runDetection(ptr, img, imagePath, false);
+                double duration = runDetection(ptr, img, imagePath, true);
                 if (i >= warmup) {
                     durations[i - warmup] = duration;
                 }
@@ -203,5 +202,16 @@ public class NcnnTest {
             System.out.println("Releasing NCNN detector");
             NcnnJNI.destroy(ptr);
         }
+    }
+
+    @Test
+    public void benchmarkYOLOV8Res320WithBus() {
+        testYOLOV8Res320OnImage("bus320.jpg");
+    }
+
+
+    @Test
+    public void benchmarkYOLOV8Res320WithSkateboarder() {
+        testYOLOV8Res320OnImage("skateboarder.jpg");
     }
 }
