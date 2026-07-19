@@ -13,7 +13,7 @@ set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
 set(CMAKE_BUILD_RPATH "$ORIGIN;$ORIGIN/../lib")
 set(CMAKE_INSTALL_RPATH "$ORIGIN")
 
-set(BUILD_SHARED_LIBS ON)
+set(BUILD_SHARED_LIBS OFF)
 
 if(DEFINED ENV{JAVA_HOME})
     if(EXISTS "$ENV{JAVA_HOME}/include/jni.h")
@@ -96,7 +96,7 @@ FetchContent_MakeAvailable(ncnn)
 
 file(GLOB NATIVE_SOURCES CONFIGURE_DEPENDS src/main/native/cpp/*.cpp)
 
-add_library(${PROJECT_NAME} ${NATIVE_SOURCES})
+add_library(${PROJECT_NAME} SHARED ${NATIVE_SOURCES})
 
 target_include_directories(
     ${PROJECT_NAME}

@@ -113,10 +113,10 @@ public class NcnnTest {
     }
 
     @Test
-    public void testYoloV8With320Res() {
-        String binPath = "src/test/resources/models/yolov8-320.ncnn.bin";
-        String paramPath = "src/test/resources/models/yolov8-320.ncnn.param";
-        String imagePath = "src/test/resources/images/bus320.jpg";
+    public void testYoloV8With640Res() {
+        String binPath = "yolov8-320.ncnn.bin";
+        String paramPath = "yolov8-320.ncnn.param";
+        String imagePath = "bus320.jpg";
 
         long ptr = createDetector(binPath, paramPath, 1);
         try {
@@ -130,10 +130,10 @@ public class NcnnTest {
 
     @Test
     public void benchmarkYoloV8WithSkateboarder() {
-        String binPath = "src/test/resources/models/yolov8-320.ncnn.bin";
-        String paramPath = "src/test/resources/models/yolov8-320.ncnn.param";
-        String imagePath = "src/test/resources/images/skateboarder.jpg";
-        
+        String binPath = "yolov8-320.ncnn.bin";
+        String paramPath = "yolov8-320.ncnn.param";
+        String imagePath = "bus320.jpg";
+
         int iterations = Integer.getInteger("benchmark.iterations", 300);
         int warmup = 5;
         int totalIterations = iterations + warmup;
@@ -143,7 +143,8 @@ public class NcnnTest {
             Mat img = loadImage(imagePath);
             double[] durations = new double[iterations];
 
-            System.out.println("Starting benchmark with " + warmup + " warmup iterations and " + iterations + " actual iterations.");
+            System.out.println("Starting benchmark with " + warmup + " warmup iterations and " + iterations
+                    + " actual iterations.");
 
             for (int i = 0; i < totalIterations; i++) {
                 double duration = runDetection(ptr, img, imagePath, false);
@@ -158,12 +159,14 @@ public class NcnnTest {
 
             for (double d : durations) {
                 sum += d;
-                if (d < min) min = d;
-                if (d > max) max = d;
+                if (d < min)
+                    min = d;
+                if (d > max)
+                    max = d;
             }
 
             double avg = sum / iterations;
-            
+
             Arrays.sort(durations);
             double median = durations.length % 2 == 0
                     ? (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2.0

@@ -23,9 +23,12 @@ struct NcnnModelData {
 NcnnModelData* create_ncnn_model(const char* bin_path, const char* param_path) {
   NcnnModelData* model_data = new NcnnModelData();
 
+  // model_data->net.opt.use_vulkan_compute = true;
+
+  model_data->net.opt.num_threads = 0;
+
   model_data->net.load_param(param_path);
   model_data->net.load_model(bin_path);
-
   model_data->det_target_size = TARGET_SIZE;
 
   return model_data;

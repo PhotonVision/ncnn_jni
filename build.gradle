@@ -27,8 +27,8 @@ ext {
 
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 dependencies {
@@ -38,6 +38,7 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.0.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testRuntimeOnly("com.fasterxml.jackson.core:jackson-databind:2.17.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-console:6.0.3")
 
     implementation wpilibTools.deps.wpilibJava("wpiutil")
     testImplementation wpilibTools.deps.wpilibJava("cscore")
@@ -95,6 +96,32 @@ tasks.register('copyNativeLibrary', Sync) {
 
     build.dependsOn it
     publish.dependsOn it
+}
+
+tasks.register('testJar', Jar) {
+    archiveClassifier = 'test'
+    
+    // Bundle main and test classes
+    from sourceSets.main.output
+    from sourceSets.test.output
+    
+    // Bundle all dependencies
+    from {
+        configurations.testRuntimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    
+    // Include the locally built ncnn_jni native library
+    from("${projectDir}/cmake_build/lib") {
+        into "${nativeName}/shared"
+        include "**/*.so"
+        include "**/*.dll"
+        include "**/*.dylib"
+    }
+    manifest {
+        attributes 'Main-Class': 'org.junit.platform.console.ConsoleLauncher'
+    }
+    
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 spotless {
