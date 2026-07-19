@@ -82,6 +82,10 @@ JNIEXPORT void JNICALL JNI_OnUnload(JavaVM* vm, void* reserved) {
       env->DeleteGlobalRef(detectionResultClass);
       detectionResultClass = nullptr;
     }
+    if (runtimeExceptionClass) {
+      env->DeleteGlobalRef(runtimeExceptionClass);
+      runtimeExceptionClass = nullptr;
+    }
   }
 }
 
@@ -93,10 +97,31 @@ JNIEXPORT void JNICALL JNI_OnUnload(JavaVM* vm, void* reserved) {
 JNIEXPORT jlong JNICALL Java_org_photonvision_ncnn_NcnnJNI_create(
     JNIEnv* env, jclass clazz, jstring binPath, jstring paramPath, jint version,
     jint source) {
+  (void)clazz;
+  (void)version;
+  (void)source;
+
+  if (!binPath || !paramPath) {
+    ThrowRuntimeException(env, "Model paths must not be null");
+    return 0;
+  }
+
   const char* bin_path = env->GetStringUTFChars(binPath, nullptr);
   const char* param_path = env->GetStringUTFChars(paramPath, nullptr);
 
+  if (!bin_path || !param_path) {
+    if (bin_path) {
+      env->ReleaseStringUTFChars(binPath, bin_path);
+    }
+    if (param_path) {
+      env->ReleaseStringUTFChars(paramPath, param_path);
+    }
+    ThrowRuntimeException(env, "Failed to read model paths");
+    return 0;
+  }
+
   NcnnModelData* model_data = create_ncnn_model(bin_path, param_path);
+
   env->ReleaseStringUTFChars(binPath, bin_path);
   env->ReleaseStringUTFChars(paramPath, param_path);
 
@@ -116,6 +141,8 @@ JNIEXPORT jlong JNICALL Java_org_photonvision_ncnn_NcnnJNI_create(
 JNIEXPORT void JNICALL Java_org_photonvision_ncnn_NcnnJNI_destroy(JNIEnv* env,
                                                                   jclass clazz,
                                                                   jlong ptr) {
+  (void)clazz;
+
   NcnnModelData* model_data = reinterpret_cast<NcnnModelData*>(ptr);
 
   if (!model_data) {
@@ -134,6 +161,8 @@ JNIEXPORT void JNICALL Java_org_photonvision_ncnn_NcnnJNI_destroy(JNIEnv* env,
 JNIEXPORT jobjectArray JNICALL Java_org_photonvision_ncnn_NcnnJNI_detect(
     JNIEnv* env, jclass clazz, jlong detectorPtr, jlong imagePtr,
     jdouble boxThresh, jdouble nmsThreshold) {
+  (void)clazz;
+
   NcnnModelData* model_data = reinterpret_cast<NcnnModelData*>(detectorPtr);
   cv::Mat* img = reinterpret_cast<cv::Mat*>(imagePtr);
 
@@ -150,8 +179,10 @@ JNIEXPORT jobjectArray JNICALL Java_org_photonvision_ncnn_NcnnJNI_detect(
   std::vector<DetectionResult> result;
 
   try {
-    result = detect_ncnn_model(model_data, *img, nmsThreshold, boxThresh);
-  } catch (const std::exception& e) {
+    result = detect_ncnn_model(model_data, *img,
+                               static_cast<float>(nmsThreshold),
+                               static_cast<float>(boxThresh));
+  } catch (const std::runtime_error& e) {
     ThrowRuntimeException(env, e.what());
     return nullptr;
   }
@@ -164,7 +195,7 @@ JNIEXPORT jobjectArray JNICALL Java_org_photonvision_ncnn_NcnnJNI_detect(
     return nullptr;
   }
 
-  for (int i = 0; i < result.size(); i++) {
+  for (size_t i = 0; i < result.size(); i++) {
     jobject obj = MakeJObject(env, result[i]);
 
     if (!obj) {
@@ -172,7 +203,8 @@ JNIEXPORT jobjectArray JNICALL Java_org_photonvision_ncnn_NcnnJNI_detect(
       return nullptr;
     }
 
-    env->SetObjectArrayElement(resultArr, i, obj);
+    env->SetObjectArrayElement(resultArr, static_cast<jsize>(i), obj);
+    env->DeleteLocalRef(obj);
   }
 
   return resultArr;

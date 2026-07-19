@@ -82,7 +82,8 @@ set(NCNN_BUILD_EXAMPLES OFF CACHE BOOL "build examples" FORCE)
 set(NCNN_BUILD_TOOLS OFF CACHE BOOL "build tools" FORCE)
 set(NCNN_BUILD_TESTS OFF CACHE BOOL "build tests" FORCE)
 set(NCNN_SHARED_LIB OFF CACHE BOOL "build shared library" FORCE)
-set(NCNN_VULKAN ON CACHE BOOL "build with vulkan compute support" FORCE)
+# TODO: VULKAN MAYBE?
+set(NCNN_VULKAN OFF CACHE BOOL "build with vulkan compute support" FORCE)
 set(NCNN_INT8 ON CACHE BOOL "build with int8 support" FORCE)
 
 FetchContent_Declare(

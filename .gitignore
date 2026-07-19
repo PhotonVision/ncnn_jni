@@ -17,3 +17,4 @@ compile_commands.json
 src/test/resources/images/bus_with_results.jpg
 .env
 *.sh
+.idea

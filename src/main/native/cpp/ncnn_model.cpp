@@ -11,6 +11,8 @@
 #define INPUT_NAME "in0"
 #define OUTPUT_NAME "out0"
 
+#include <stdexcept>
+
 #include "net.h"
 #include "opencv2/core/core.hpp"
 #include "opencv2/imgproc/imgproc.hpp"
@@ -23,12 +25,18 @@ struct NcnnModelData {
 NcnnModelData* create_ncnn_model(const char* bin_path, const char* param_path) {
   NcnnModelData* model_data = new NcnnModelData();
 
-  // model_data->net.opt.use_vulkan_compute = true;
+  if (model_data->net.load_param(param_path) != 0) {
+    throw std::runtime_error("create_ncnn_model: failed to load param file");
+    delete model_data;
+    return nullptr;
+  }
 
-  model_data->net.opt.num_threads = 0;
+  if (model_data->net.load_model(bin_path) != 0) {
+    throw std::runtime_error("create_ncnn_model: failed to load bin file");
+    delete model_data;
+    return nullptr;
+  }
 
-  model_data->net.load_param(param_path);
-  model_data->net.load_model(bin_path);
   model_data->det_target_size = TARGET_SIZE;
 
   return model_data;
@@ -103,10 +111,23 @@ std::vector<DetectionResult> detect_ncnn_model(NcnnModelData* model_data,
                                         img.cols, img.rows);
   in.substract_mean_normalize(0, norm_vals);
 
-  ex.input(INPUT_NAME, in);
+
+  if (in.h != model_data->det_target_size || in.w != model_data->det_target_size) {
+    throw std::runtime_error("Invalid NCNN input tensor");
+  }
+
+  if (ex.input(INPUT_NAME, in) != 0) {
+    throw std::runtime_error("Failed to set NCNN input blob");
+  }
 
   ncnn::Mat out;
-  ex.extract(OUTPUT_NAME, out);
+  if (ex.extract(OUTPUT_NAME, out) != 0) {
+    throw std::runtime_error("Failed to extract NCNN output blob");
+  }
+
+  if (out.empty() || out.h <= 0 || out.w <= 0) {
+    throw std::runtime_error("Invalid NCNN output tensor");
+  }
 
   const int num_boxes = out.w;
   const int num_classes = out.h - 4;

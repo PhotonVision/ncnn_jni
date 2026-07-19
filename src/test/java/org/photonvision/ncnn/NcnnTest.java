@@ -35,6 +35,7 @@ import org.photonvision.ncnn.NcnnJNI.NcnnResult;
 import org.photonvision.ncnn.NcnnJNI.NcnnSource;
 
 public class NcnnTest {
+    private static Path resourceRoot;
 
     @BeforeAll
     public static void initEnvironment() {
@@ -50,9 +51,23 @@ public class NcnnTest {
                     Files.exists(localSo),
                     "Native library not found at " + localSo + " (run the native build first)");
             System.load(localSo.toString());
+
+            // Gradle copies test resources under build/resources/test
+            resourceRoot = Path.of("build", "resources", "test").toAbsolutePath();
+            Assumptions.assumeTrue(
+                    Files.isDirectory(resourceRoot), "Test resources not found at " + resourceRoot);
         } catch (IOException e) {
             throw new RuntimeException("Failed to initialize environment", e);
         }
+    }
+
+    private static String resourcePath(String... parts) {
+        Path path = resourceRoot;
+        for (String part : parts) {
+            path = path.resolve(part);
+        }
+        Assumptions.assumeTrue(Files.exists(path), "Missing test resource: " + path);
+        return path.toString();
     }
 
     private long createDetector(String binPath, String paramPath, int modelVersion) {
@@ -102,7 +117,8 @@ public class NcnnTest {
                 }
             }
 
-            String newImagePath = imagePath.substring(0, imagePath.lastIndexOf('.')) + "_with_results.jpg";
+            String newImagePath =
+                    imagePath.substring(0, imagePath.lastIndexOf('.')) + "_with_results.jpg";
 
             // Save the image with results
             Imgcodecs.imwrite(newImagePath, img);
@@ -114,9 +130,9 @@ public class NcnnTest {
 
     @Test
     public void testYoloV8With640Res() {
-        String binPath = "yolov8-320.ncnn.bin";
-        String paramPath = "yolov8-320.ncnn.param";
-        String imagePath = "bus320.jpg";
+        String binPath = resourcePath("models", "yolov8-320.ncnn.bin");
+        String paramPath = resourcePath("models", "yolov8-320.ncnn.param");
+        String imagePath = resourcePath("images", "bus320.jpg");
 
         long ptr = createDetector(binPath, paramPath, 1);
         try {
@@ -130,9 +146,9 @@ public class NcnnTest {
 
     @Test
     public void benchmarkYoloV8WithSkateboarder() {
-        String binPath = "yolov8-320.ncnn.bin";
-        String paramPath = "yolov8-320.ncnn.param";
-        String imagePath = "bus320.jpg";
+        String binPath = resourcePath("models", "yolov8-320.ncnn.bin");
+        String paramPath = resourcePath("models", "yolov8-320.ncnn.param");
+        String imagePath = resourcePath("images", "bus320.jpg");
 
         int iterations = Integer.getInteger("benchmark.iterations", 300);
         int warmup = 5;
@@ -143,8 +159,12 @@ public class NcnnTest {
             Mat img = loadImage(imagePath);
             double[] durations = new double[iterations];
 
-            System.out.println("Starting benchmark with " + warmup + " warmup iterations and " + iterations
-                    + " actual iterations.");
+            System.out.println(
+                    "Starting benchmark with "
+                            + warmup
+                            + " warmup iterations and "
+                            + iterations
+                            + " actual iterations.");
 
             for (int i = 0; i < totalIterations; i++) {
                 double duration = runDetection(ptr, img, imagePath, false);
@@ -159,18 +179,17 @@ public class NcnnTest {
 
             for (double d : durations) {
                 sum += d;
-                if (d < min)
-                    min = d;
-                if (d > max)
-                    max = d;
+                if (d < min) min = d;
+                if (d > max) max = d;
             }
 
             double avg = sum / iterations;
 
             Arrays.sort(durations);
-            double median = durations.length % 2 == 0
-                    ? (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2.0
-                    : durations[durations.length / 2];
+            double median =
+                    durations.length % 2 == 0
+                            ? (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2.0
+                            : durations[durations.length / 2];
 
             System.out.println("\n--- Benchmark Results ---");
             System.out.printf("Iterations: %d%n", iterations);

@@ -25,7 +25,13 @@ gradle.allprojects {
         return tagIsh
     }
 
-    if (!ext.has("versionString")) {
+    // Prefer an explicit local override (e.g. -PncnnLocalVersion=dev-local) so
+    // PhotonVision can consume mavenLocal artifacts without relying on Git tags.
+    if (project.hasProperty("ncnnLocalVersion")) {
+        ext.versionString = project.property("ncnnLocalVersion").toString()
+    } else if (project.hasProperty("versionString")) {
+        ext.versionString = project.property("versionString").toString()
+    } else if (!ext.has("versionString")) {
         ext.versionString = getCurrentVersion()
     }
 
