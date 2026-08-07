@@ -103,6 +103,7 @@ public class NcnnJNI {
      *
      * @param binPath Absolute path to the ncnn model bin file.
      * @param paramPath Absolute path to the ncnn model param file.
+     * @param inputSize The width and height of the image to be used for inference.
      * @param version The version of the model. This should be the ordinal from the ModelVersion enum.
      *     If this enum changes, it should be changed in the JNI as well.
      * @param source The source Ncnn should use to run models. If this enum changes, it should be

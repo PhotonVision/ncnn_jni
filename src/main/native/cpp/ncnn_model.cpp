@@ -97,9 +97,9 @@ static std::vector<DetectionResult> nms(std::vector<DetectionResult>& dets,
 {
     std::vector<DetectionResult> result;
 
-    result.reserve(TOP_K);
+    result.reserve(top_k);
 
-    std::vector<bool> suppress(dets.size(), false);
+    std::vector<bool> suppress(top_k, false);
 
     for (int i = 0; i < top_k; i++)
     {
@@ -176,17 +176,6 @@ std::vector<DetectionResult> detect_ncnn_model(NcnnModelData* model_data,
 
     for (int i = 0; i < num_boxes; i++)
     {
-        const float cx = cx_vals[i];
-        const float cy = cy_vals[i];
-        const float bw = bw_vals[i];
-        const float bh = bh_vals[i];
-
-        DetectionResult dr;
-        dr.bbox.x1 = clamp(cx - bw / 2, 0, model_target_size);
-        dr.bbox.y1 = clamp(cy - bh / 2, 0, model_target_size);
-        dr.bbox.x2 = clamp(cx + bw / 2, 0, model_target_size);
-        dr.bbox.y2 = clamp(cy + bh / 2, 0, model_target_size);
-
         int label = -1;
         float score = -FLT_MAX;
 
@@ -201,6 +190,17 @@ std::vector<DetectionResult> detect_ncnn_model(NcnnModelData* model_data,
         }
 
         if (label == -1 || score < boxThreshold) continue;
+
+        const float cx = cx_vals[i];
+        const float cy = cy_vals[i];
+        const float bw = bw_vals[i];
+        const float bh = bh_vals[i];
+
+        DetectionResult dr;
+        dr.bbox.x1 = clamp(cx - bw / 2, 0, model_target_size);
+        dr.bbox.y1 = clamp(cy - bh / 2, 0, model_target_size);
+        dr.bbox.x2 = clamp(cx + bw / 2, 0, model_target_size);
+        dr.bbox.y2 = clamp(cy + bh / 2, 0, model_target_size);
 
         dr.prob = score;
         dr.label = label;
