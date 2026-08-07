@@ -70,9 +70,9 @@ public class NcnnTest {
         return path.toString();
     }
 
-    private long createDetector(String binPath, String paramPath, int modelVersion) {
+    private long createDetector(String binPath, String paramPath, int inputSize, int modelVersion) {
         System.out.println("Creating NCNN detector");
-        long ptr = NcnnJNI.create(binPath, paramPath, modelVersion, NcnnSource.CPU.value());
+        long ptr = NcnnJNI.create(binPath, paramPath, inputSize, modelVersion, NcnnSource.CPU.value());
         if (ptr == 0) {
             throw new RuntimeException("Failed to create NCNN detector");
         }
@@ -134,7 +134,7 @@ public class NcnnTest {
         String paramPath = resourcePath("models", "yolov8-640.ncnn.param");
         String imagePath = resourcePath("images", "bus640.jpg");
 
-        long ptr = createDetector(binPath, paramPath, 1);
+        long ptr = createDetector(binPath, paramPath, 640, 1);
         try {
             Mat img = loadImage(imagePath);
             runDetection(ptr, img, imagePath, true);
@@ -153,7 +153,7 @@ public class NcnnTest {
         int warmup = 5;
         int totalIterations = iterations + warmup;
 
-        long ptr = createDetector(binPath, paramPath, 1);
+        long ptr = createDetector(binPath, paramPath, 320, 1);
         try {
             Mat img = loadImage(imagePath);
             double[] durations = new double[iterations];
@@ -166,7 +166,7 @@ public class NcnnTest {
                             + " actual iterations.");
 
             for (int i = 0; i < totalIterations; i++) {
-                double duration = runDetection(ptr, img, imagePath, true);
+                double duration = runDetection(ptr, img, imagePath, false);
                 if (i >= warmup) {
                     durations[i - warmup] = duration;
                 }
@@ -208,7 +208,6 @@ public class NcnnTest {
     public void benchmarkYOLOV8Res320WithBus() {
         testYOLOV8Res320OnImage("bus320.jpg");
     }
-
 
     @Test
     public void benchmarkYOLOV8Res320WithSkateboarder() {

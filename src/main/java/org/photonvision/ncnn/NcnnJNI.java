@@ -22,11 +22,11 @@ import org.opencv.core.RotatedRect;
 import org.opencv.core.Size;
 
 public class NcnnJNI {
-    public static enum NcnnSource {
+    public enum NcnnSource {
         CPU(1),
         VULKAN(2); // TODO: see if vulkan is worth pursuing
 
-        private int value = 0;
+        private int value;
 
         NcnnSource(int value) {
             this.value = value;
@@ -109,7 +109,8 @@ public class NcnnJNI {
      *     changed in the JNI as well.
      * @return A pointer to a struct with the ncnn detector instance.
      */
-    public static native long create(String binPath, String paramPath, int version, int source);
+    public static native long create(
+            String binPath, String paramPath, int inputSize, int version, int source);
 
     /**
      * Destroy the NcnnJNI instance.

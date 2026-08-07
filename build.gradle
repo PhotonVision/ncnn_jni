@@ -100,16 +100,16 @@ tasks.register('copyNativeLibrary', Sync) {
 
 tasks.register('testJar', Jar) {
     archiveClassifier = 'test'
-    
+
     // Bundle main and test classes
     from sourceSets.main.output
     from sourceSets.test.output
-    
+
     // Bundle all dependencies
     from {
         configurations.testRuntimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }
-    
+
     // Include the locally built ncnn_jni native library
     from("${projectDir}/cmake_build/lib") {
         into "${nativeName}/shared"
@@ -120,7 +120,7 @@ tasks.register('testJar', Jar) {
     manifest {
         attributes 'Main-Class': 'org.junit.platform.console.ConsoleLauncher'
     }
-    
+
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
