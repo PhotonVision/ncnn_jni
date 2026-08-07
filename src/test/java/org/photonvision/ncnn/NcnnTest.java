@@ -128,34 +128,31 @@ public class NcnnTest {
         return duration;
     }
 
-    @Test
-    public void testYoloV8With640Res() {
-        String binPath = resourcePath("models", "yolov8-640.ncnn.bin");
-        String paramPath = resourcePath("models", "yolov8-640.ncnn.param");
-        String imagePath = resourcePath("images", "bus640.jpg");
+    /**
+     * Run YOLOv8 detection for a given input resolution.
+     *
+     * @param inputSize model / image resolution (e.g. 320 or 640)
+     * @param imageName test image filename under images/
+     * @param benchmark if true, run warmup + benchmark.iterations without saving; otherwise run once
+     *     and save annotated results
+     */
+    private void runYoloV8(int inputSize, String imageName, boolean benchmark) {
+        String binPath = resourcePath("models", "yolov8-" + inputSize + ".ncnn.bin");
+        String paramPath = resourcePath("models", "yolov8-" + inputSize + ".ncnn.param");
+        String imagePath = resourcePath("images", imageName);
 
-        long ptr = createDetector(binPath, paramPath, 640, 1);
+        long ptr = createDetector(binPath, paramPath, inputSize, 1);
         try {
             Mat img = loadImage(imagePath);
-            runDetection(ptr, img, imagePath, true);
-        } finally {
-            System.out.println("Releasing NCNN detector");
-            NcnnJNI.destroy(ptr);
-        }
-    }
 
-    private void testYOLOV8Res320OnImage(String imgName) {
-        String binPath = resourcePath("models", "yolov8-320.ncnn.bin");
-        String paramPath = resourcePath("models", "yolov8-320.ncnn.param");
-        String imagePath = resourcePath("images", imgName);
+            if (!benchmark) {
+                runDetection(ptr, img, imagePath, true);
+                return;
+            }
 
-        int iterations = Integer.getInteger("benchmark.iterations", 300);
-        int warmup = 5;
-        int totalIterations = iterations + warmup;
-
-        long ptr = createDetector(binPath, paramPath, 320, 1);
-        try {
-            Mat img = loadImage(imagePath);
+            int iterations = Integer.getInteger("benchmark.iterations", 300);
+            int warmup = 5;
+            int totalIterations = iterations + warmup;
             double[] durations = new double[iterations];
 
             System.out.println(
@@ -190,14 +187,13 @@ public class NcnnTest {
                             ? (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2.0
                             : durations[durations.length / 2];
 
-            System.out.println("\n--- Benchmark Results ---");
+            System.out.println("\n--- Benchmark Results (" + inputSize + "x" + inputSize + ") ---");
             System.out.printf("Iterations: %d%n", iterations);
             System.out.printf("Avg Time: %.2f ms%n", avg);
             System.out.printf("Median Time: %.2f ms%n", median);
             System.out.printf("Min Time: %.2f ms%n", min);
             System.out.printf("Max Time: %.2f ms%n", max);
             System.out.println("-------------------------");
-
         } finally {
             System.out.println("Releasing NCNN detector");
             NcnnJNI.destroy(ptr);
@@ -205,12 +201,22 @@ public class NcnnTest {
     }
 
     @Test
-    public void benchmarkYOLOV8Res320WithBus() {
-        testYOLOV8Res320OnImage("bus320.jpg");
+    public void testYoloV8Res320() {
+        runYoloV8(320, "bus320.jpg", false);
     }
 
     @Test
-    public void benchmarkYOLOV8Res320WithSkateboarder() {
-        testYOLOV8Res320OnImage("skateboarder.jpg");
+    public void benchmarkYoloV8Res320() {
+        runYoloV8(320, "bus320.jpg", true);
+    }
+
+    @Test
+    public void testYoloV8Res640() {
+        runYoloV8(640, "bus640.jpg", false);
+    }
+
+    @Test
+    public void benchmarkYoloV8Res640() {
+        runYoloV8(640, "bus640.jpg", true);
     }
 }
