@@ -136,6 +136,8 @@ std::vector<DetectionResult> detect_ncnn_model(NcnnModelData* model_data,
 
     ncnn::Extractor ex = model_data->net.create_extractor();
 
+    ex.set_light_mode(true);
+
     constexpr float norm_vals[3] = {1 / 255.f, 1 / 255.f, 1 / 255.f};
 
     int model_target_size = model_data->det_target_size;
