@@ -85,6 +85,7 @@ set(NCNN_SHARED_LIB OFF CACHE BOOL "build shared library" FORCE)
 # TODO: VULKAN MAYBE?
 set(NCNN_VULKAN OFF CACHE BOOL "build with vulkan compute support" FORCE)
 set(NCNN_INT8 ON CACHE BOOL "build with int8 support" FORCE)
+set(NCNN_BF16 ON CACHE BOOL "build with bf16 support" FORCE)
 
 FetchContent_Declare(
     ncnn

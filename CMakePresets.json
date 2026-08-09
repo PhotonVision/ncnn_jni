@@ -8,25 +8,63 @@
   "configurePresets": [
     {
       "name": "default",
-      "displayName": "Default Config",
-      "description": "Default build using Ninja generator",
-      "binaryDir": "cmake_build",
+      "displayName": "linuxx86-64 Debug",
+      "description": "Native x64 Linux debug build (matches README)",
+      "binaryDir": "${sourceDir}/cmake_build_debug",
       "generator": "Ninja",
       "cacheVariables": {
-        "CMAKE_INSTALL_PREFIX": "cmake_build"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/cmake_build_debug",
+        "OPENCV_ARCH": "linuxx86-64"
+      },
+      "environment": {
+        "JAVA_HOME": "$penv{JAVA_HOME}"
+      }
+    },
+    {
+      "name": "linuxx86-64-release",
+      "displayName": "linuxx86-64 Release",
+      "description": "Native x64 Linux release build for PhotonVision / mavenLocal",
+      "binaryDir": "${sourceDir}/cmake_build_release",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/cmake_build_release",
+        "OPENCV_ARCH": "linuxx86-64"
+      },
+      "environment": {
+        "JAVA_HOME": "$penv{JAVA_HOME}"
       }
     },
     {
       "name": "with-sccache",
-      "displayName": "",
-      "description": "Ninja config with sccache",
-      "generator": "Ninja",
-      "binaryDir": "cmake_build",
+      "displayName": "linuxx86-64 Debug + sccache",
+      "description": "Ninja debug config with sccache",
+      "inherits": "default",
       "cacheVariables": {
         "CMAKE_C_COMPILER_LAUNCHER": "sccache",
-        "CMAKE_CXX_COMPILER_LAUNCHER": "sccache",
-        "CMAKE_INSTALL_PREFIX": "cmake_build"
+        "CMAKE_CXX_COMPILER_LAUNCHER": "sccache"
       }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "targets": ["install"],
+      "jobs": 0
+    },
+    {
+      "name": "linuxx86-64-release",
+      "configurePreset": "linuxx86-64-release",
+      "targets": ["install"],
+      "jobs": 0
+    },
+    {
+      "name": "with-sccache",
+      "configurePreset": "with-sccache",
+      "targets": ["install"],
+      "jobs": 0
     }
   ]
 }
