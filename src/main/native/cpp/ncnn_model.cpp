@@ -133,6 +133,7 @@ std::vector<DetectionResult> detect_ncnn_model(NcnnModelData* model_data,
                                                float boxThreshold)
 {
     std::vector<DetectionResult> result;
+    result.reserve(TOP_K);
 
     ncnn::Extractor ex = model_data->net.create_extractor();
 
