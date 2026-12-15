@@ -128,16 +128,17 @@ public class NcnnTest {
     }
 
     /**
-     * Run YOLOv8 detection for a given input resolution.
+     * Run YOLO detection for a given model and input resolution.
      *
+     * @param model model filename prefix under models/ (e.g. yolov8 or yolov11)
      * @param inputSize model / image resolution (e.g. 320 or 640)
      * @param imageName test image filename under images/
      * @param benchmark if true, run warmup + benchmark.iterations without saving; otherwise run once
      *     and save annotated results
      */
-    private void runYoloV8(int inputSize, String imageName, boolean benchmark) {
-        String binPath = resourcePath("models", "yolov8-" + inputSize + ".ncnn.bin");
-        String paramPath = resourcePath("models", "yolov8-" + inputSize + ".ncnn.param");
+    private void runYolo(String model, int inputSize, String imageName, boolean benchmark) {
+        String binPath = resourcePath("models", model + "-" + inputSize + ".ncnn.bin");
+        String paramPath = resourcePath("models", model + "-" + inputSize + ".ncnn.param");
         String imagePath = resourcePath("images", imageName);
 
         long ptr = createDetector(binPath, paramPath, inputSize, 1);
@@ -186,7 +187,8 @@ public class NcnnTest {
                             ? (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2.0
                             : durations[durations.length / 2];
 
-            System.out.println("\n--- Benchmark Results (" + inputSize + "x" + inputSize + ") ---");
+            System.out.println(
+                    "\n--- Benchmark Results (" + model + " " + inputSize + "x" + inputSize + ") ---");
             System.out.printf("Iterations: %d%n", iterations);
             System.out.printf("Avg Time: %.2f ms%n", avg);
             System.out.printf("Median Time: %.2f ms%n", median);
@@ -201,21 +203,41 @@ public class NcnnTest {
 
     @Test
     public void testYoloV8Res320() {
-        runYoloV8(320, "bus320.jpg", false);
+        runYolo("yolov8", 320, "bus320.jpg", false);
     }
 
     @Test
     public void benchmarkYoloV8Res320() {
-        runYoloV8(320, "bus320.jpg", true);
+        runYolo("yolov8", 320, "bus320.jpg", true);
     }
 
     @Test
     public void testYoloV8Res640() {
-        runYoloV8(640, "bus640.jpg", false);
+        runYolo("yolov8", 640, "bus640.jpg", false);
     }
 
     @Test
     public void benchmarkYoloV8Res640() {
-        runYoloV8(640, "bus640.jpg", true);
+        runYolo("yolov8", 640, "bus640.jpg", true);
+    }
+
+    @Test
+    public void testYoloV11Res320() {
+        runYolo("yolov11", 320, "bus320.jpg", false);
+    }
+
+    @Test
+    public void benchmarkYoloV11Res320() {
+        runYolo("yolov11", 320, "bus320.jpg", true);
+    }
+
+    @Test
+    public void testYoloV11Res640() {
+        runYolo("yolov11", 640, "bus640.jpg", false);
+    }
+
+    @Test
+    public void benchmarkYoloV11Res640() {
+        runYolo("yolov11", 640, "bus640.jpg", true);
     }
 }
