@@ -22,21 +22,6 @@ import org.opencv.core.RotatedRect;
 import org.opencv.core.Size;
 
 public class NcnnJNI {
-    public enum NcnnSource {
-        CPU(1),
-        VULKAN(2); // TODO: see if vulkan is worth pursuing
-
-        private int value;
-
-        NcnnSource(int value) {
-            this.value = value;
-        }
-
-        public int value() {
-            return value;
-        }
-    }
-
     /** A class representing the result of a detection. */
     public static class NcnnResult {
         /**
@@ -106,12 +91,9 @@ public class NcnnJNI {
      * @param inputSize The width and height of the image to be used for inference.
      * @param version The version of the model. This should be the ordinal from the ModelVersion enum.
      *     If this enum changes, it should be changed in the JNI as well.
-     * @param source The source Ncnn should use to run models. If this enum changes, it should be
-     *     changed in the JNI as well.
      * @return A pointer to a struct with the ncnn detector instance.
      */
-    public static native long create(
-            String binPath, String paramPath, int inputSize, int version, int source);
+    public static native long create(String binPath, String paramPath, int inputSize, int version);
 
     /**
      * Destroy the NcnnJNI instance.
