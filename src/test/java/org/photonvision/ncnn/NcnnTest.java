@@ -150,7 +150,7 @@ public class NcnnTest {
                 return;
             }
 
-            int iterations = Integer.getInteger("benchmark.iterations", 300);
+            int iterations = Integer.getInteger("benchmarkIterations", 300);
             int warmup = 5;
             int totalIterations = iterations + warmup;
             double[] durations = new double[iterations];

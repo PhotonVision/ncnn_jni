@@ -28,7 +28,6 @@ cmake -B cmake_build -S . -DCMAKE_BUILD_TYPE=Release \
 cmake --build cmake_build --target install -- -j"$(nproc)"
 ./gradlew publishToMavenLocal -PncnnLocalVersion=dev-local -PArchOverride=linuxarm64
 ```
-
 PhotonVision should then depend on `org.photonvision:ncnn_jni-java:dev-local` and
 `org.photonvision:ncnn_jni-jni:dev-local:<platform>` where `<platform>` is
 `linuxx86-64` or `linuxarm64`.
