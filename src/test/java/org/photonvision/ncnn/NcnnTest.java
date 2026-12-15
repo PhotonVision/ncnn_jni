@@ -32,7 +32,6 @@ import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
 import org.photonvision.jni.CombinedRuntimeLoader;
 import org.photonvision.ncnn.NcnnJNI.NcnnResult;
-import org.photonvision.ncnn.NcnnJNI.NcnnSource;
 
 public class NcnnTest {
     private static Path resourceRoot;
@@ -72,7 +71,7 @@ public class NcnnTest {
 
     private long createDetector(String binPath, String paramPath, int inputSize, int modelVersion) {
         System.out.println("Creating NCNN detector");
-        long ptr = NcnnJNI.create(binPath, paramPath, inputSize, modelVersion, NcnnSource.CPU.value());
+        long ptr = NcnnJNI.create(binPath, paramPath, inputSize, modelVersion);
         if (ptr == 0) {
             throw new RuntimeException("Failed to create NCNN detector");
         }
