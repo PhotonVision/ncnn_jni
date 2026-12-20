@@ -82,6 +82,10 @@ test {
 }
 
 def nativeName = wpilibTools.platformMapper.platformPath
+test {
+    systemProperty 'java.library.path',
+            file("$buildDir/NativeMain/RuntimeLibs/$nativeName/shared").absolutePath
+}
 ext.outputsFolder = file("$buildDir/outputs")
 
 println("Building for $nativeName")
