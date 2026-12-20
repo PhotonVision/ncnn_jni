@@ -19,3 +19,7 @@ includeOtherLibs {
   ^units/
   ^wpi/
 }
+
+generatedFileExclude {
+  .ncnn.bin
+}

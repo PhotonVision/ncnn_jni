@@ -90,8 +90,8 @@ set(NCNN_BF16 ON CACHE BOOL "build with bf16 support" FORCE)
 FetchContent_Declare(
     ncnn
     GIT_REPOSITORY https://github.com/Tencent/ncnn.git
-    GIT_TAG        ${NCNN_COMMIT_HASH}
-    GIT_PROGRESS   TRUE
+    GIT_TAG ${NCNN_COMMIT_HASH}
+    GIT_PROGRESS TRUE
     GIT_SUBMODULES_RECURSE TRUE
 )
 FetchContent_MakeAvailable(ncnn)
@@ -111,11 +111,7 @@ target_include_directories(
 
 target_link_libraries(
     ${PROJECT_NAME}
-    PRIVATE
-        Threads::Threads
-        ${OPENCV_LIB_PATH}
-        ncnn
-        ${CMAKE_DL_LIBS}
+    PRIVATE Threads::Threads ${OPENCV_LIB_PATH} ncnn ${CMAKE_DL_LIBS}
 )
 
 install(TARGETS ${PROJECT_NAME})

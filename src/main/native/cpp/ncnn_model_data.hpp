@@ -18,19 +18,17 @@
 #ifndef NCNN_JNI_SRC_MAIN_NATIVE_CPP_NCNN_MODEL_DATA_HPP_
 #define NCNN_JNI_SRC_MAIN_NATIVE_CPP_NCNN_MODEL_DATA_HPP_
 
-struct BoundingBox
-{
-    int x1;
-    int y1;
-    int x2;
-    int y2;
+struct BoundingBox {
+  int x1;
+  int y1;
+  int x2;
+  int y2;
 };
 
-struct DetectionResult
-{
-    BoundingBox bbox;
-    int label;
-    float prob;
+struct DetectionResult {
+  BoundingBox bbox;
+  int label;
+  float prob;
 };
 
 #endif  // NCNN_JNI_SRC_MAIN_NATIVE_CPP_NCNN_MODEL_DATA_HPP_

@@ -50,6 +50,6 @@ JNIEXPORT jobjectArray JNICALL Java_org_photonvision_ncnn_NcnnJNI_detect(
     JNIEnv*, jclass, jlong, jlong, jdouble, jdouble);
 
 #ifdef __cplusplus
-} // extern "C"
+}  // extern "C"
 #endif
 #endif  // NCNN_JNI_SRC_MAIN_NATIVE_CPP_NCNN_JNI_HPP_
