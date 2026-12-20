@@ -41,7 +41,7 @@ endif()
 
 find_package(Threads REQUIRED)
 
-set(OPENCV_VERSION "2027-4.13.0-3")
+set(OPENCV_VERSION "2027-4.13.0-4")
 # also valid: windowsx86-64
 
 # type can be "", "debug", "static", or "staticdebug"

@@ -30,34 +30,30 @@ import org.opencv.core.Point;
 import org.opencv.core.Scalar;
 import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
-import org.photonvision.jni.CombinedRuntimeLoader;
 import org.photonvision.ncnn.NcnnJNI.NcnnResult;
+import org.wpilib.vision.camera.OpenCvLoader;
 
 public class NcnnTest {
     private static Path resourceRoot;
 
     @BeforeAll
-    public static void initEnvironment() {
-        try {
-            CombinedRuntimeLoader.loadLibraries(NcnnTest.class, Core.NATIVE_LIBRARY_NAME);
+    public static void initEnvironment() throws IOException {
+        OpenCvLoader.Helper.setExtractOnStaticLoad(false);
+        OpenCvLoader.forceLoad();
+        System.out.println(Core.getBuildInformation());
+        System.out.println(Core.OpenCLApiCallError);
 
-            System.out.println(Core.getBuildInformation());
-            System.out.println(Core.OpenCLApiCallError);
+        System.out.println("Loading ncnn_jni");
+        Path localSo = Path.of("cmake_build", "lib", "libncnn_jni.so").toAbsolutePath();
+        Assumptions.assumeTrue(
+                Files.exists(localSo),
+                "Native library not found at " + localSo + " (run the native build first)");
+        System.load(localSo.toString());
 
-            System.out.println("Loading ncnn_jni");
-            Path localSo = Path.of("cmake_build", "lib", "libncnn_jni.so").toAbsolutePath();
-            Assumptions.assumeTrue(
-                    Files.exists(localSo),
-                    "Native library not found at " + localSo + " (run the native build first)");
-            System.load(localSo.toString());
-
-            // Gradle copies test resources under build/resources/test
-            resourceRoot = Path.of("build", "resources", "test").toAbsolutePath();
-            Assumptions.assumeTrue(
-                    Files.isDirectory(resourceRoot), "Test resources not found at " + resourceRoot);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to initialize environment", e);
-        }
+        // Gradle copies test resources under build/resources/test
+        resourceRoot = Path.of("build", "resources", "test").toAbsolutePath();
+        Assumptions.assumeTrue(
+                Files.isDirectory(resourceRoot), "Test resources not found at " + resourceRoot);
     }
 
     private static String resourcePath(String... parts) {
