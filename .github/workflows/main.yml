@@ -86,6 +86,7 @@ jobs:
         if [ "${{ matrix.platform }}" = "linuxarm64" ]; then
           cmake_args+=(-DCMAKE_TOOLCHAIN_FILE=aarch64-toolchain.cmake)
         fi
+        printf 'cmake_args: %s\n' "${cmake_args[*]}"
         cmake "${cmake_args[@]}"
         cmake --build cmake_build --target install -- -j 4
 
