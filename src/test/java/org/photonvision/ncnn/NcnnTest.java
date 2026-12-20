@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
@@ -202,6 +203,7 @@ public class NcnnTest {
         runYolo("yolov8", 320, "bus320.jpg", false);
     }
 
+    @Disabled
     @Test
     public void benchmarkYoloV8Res320() {
         runYolo("yolov8", 320, "bus320.jpg", true);
@@ -212,6 +214,7 @@ public class NcnnTest {
         runYolo("yolov8", 640, "bus640.jpg", false);
     }
 
+    @Disabled
     @Test
     public void benchmarkYoloV8Res640() {
         runYolo("yolov8", 640, "bus640.jpg", true);
@@ -222,6 +225,7 @@ public class NcnnTest {
         runYolo("yolov11", 320, "bus320.jpg", false);
     }
 
+    @Disabled
     @Test
     public void benchmarkYoloV11Res320() {
         runYolo("yolov11", 320, "bus320.jpg", true);
@@ -232,6 +236,7 @@ public class NcnnTest {
         runYolo("yolov11", 640, "bus640.jpg", false);
     }
 
+    @Disabled
     @Test
     public void benchmarkYoloV11Res640() {
         runYolo("yolov11", 640, "bus640.jpg", true);
