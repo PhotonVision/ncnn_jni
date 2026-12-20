@@ -78,7 +78,16 @@ jobs:
 
     - name: Build native code
       run: |
-        cmake --preset with-sccache -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} -DOPENCV_ARCH=${{ matrix.platform }}
+        cmake_args=(
+          --preset with-sccache
+          -DCMAKE_BUILD_TYPE=${{ matrix.build-type }}
+          -DOPENCV_ARCH=${{ matrix.platform }}
+        )
+        if [ "${{ matrix.platform }}" = "linuxarm64" ]; then
+          cmake_args+=(-DCMAKE_TOOLCHAIN_FILE=aarch64-toolchain.cmake)
+        fi
+        printf 'cmake_args: %s\n' "${cmake_args[*]}"
+        cmake "${cmake_args[@]}"
         cmake --build cmake_build --target install -- -j 4
 
     - name: Build and Test Java
@@ -86,7 +95,8 @@ jobs:
 
     - name: Publish
       run: |
-        ./gradlew build ${{ (startsWith(github.event_name, 'push') && 'publish') || '' }} -PArchOverride=${{ matrix.platform }} -PPublishType=${{ matrix.build-type }}-${{ matrix.platform }} -x check
+        ./gradlew build publish -PArchOverride=${{ matrix.platform }} -PPublishType=${{ matrix.build-type }}-${{ matrix.platform }} -x check
+      if: github.event_name == 'push' && github.repository_owner == 'photonvision' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
       env:
         ARTIFACTORY_API_KEY: ${{ secrets.ARTIFACTORY_API_KEY }}
 

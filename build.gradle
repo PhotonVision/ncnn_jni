@@ -2,7 +2,7 @@ plugins {
     id "java"
     id "com.diffplug.spotless" version "8.1.0"
     id "org.wpilib.WPILibRepositoriesPlugin" version "2027.0.0"
-    id 'org.photonvision.tools.WpilibTools' version '4.1.1-photon'
+    id 'org.photonvision.tools.WpilibTools' version 'v5.0.1'
 }
 
 allprojects {
@@ -11,7 +11,6 @@ allprojects {
         mavenLocal()
         maven { url = "https://maven.photonvision.org/repository/internal/" }
     }
-    wpilibRepositories.use2027Repos()
     wpilibRepositories.addAllReleaseRepositories(it)
     wpilibRepositories.addAllDevelopmentRepositories(it)
 }
@@ -22,8 +21,11 @@ apply from: "versioningHelper.gradle"
 ext {
     pubVersion = versionString
     isDev = pubVersion.startsWith("dev")
-    openCVversion = "2027-4.13.0-3"
+    openCVversion = "2027-4.13.0-4"
 }
+
+def wpilibVersion = "2027.1-1.0-beta"
+wpilibTools.deps.wpilibVersion = wpilibVersion
 
 
 java {
@@ -40,9 +42,11 @@ dependencies {
     testRuntimeOnly("com.fasterxml.jackson.core:jackson-databind:2.17.2")
     testRuntimeOnly("org.junit.platform:junit-platform-console:6.0.3")
 
-    implementation wpilibTools.deps.wpilibJava("wpiutil")
+    implementation "org.wpilib.wpiutil:wpiutil-java:$wpilibVersion"
+
+    // implementation wpilibTools.deps.wpilibJava("wpiutil")
     testImplementation wpilibTools.deps.wpilibJava("cscore")
-    testImplementation 'org.photonvision:photontargeting-java:v2026.3.2'
+    // testImplementation 'org.photonvision:photontargeting-java:v2026.3.2'
 
     implementation wpilibTools.deps.wpilibOpenCvJava(openCVversion)
 }
@@ -78,6 +82,10 @@ test {
 }
 
 def nativeName = wpilibTools.platformMapper.platformPath
+test {
+    systemProperty 'java.library.path',
+            file("$buildDir/NativeMain/RuntimeLibs/$nativeName/shared").absolutePath
+}
 ext.outputsFolder = file("$buildDir/outputs")
 
 println("Building for $nativeName")
