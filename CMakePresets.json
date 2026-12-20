@@ -41,7 +41,9 @@
       "displayName": "linuxx86-64 Debug + sccache",
       "description": "Ninja debug config with sccache",
       "inherits": "default",
+      "binaryDir": "${sourceDir}/cmake_build",
       "cacheVariables": {
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/cmake_build",
         "CMAKE_C_COMPILER_LAUNCHER": "sccache",
         "CMAKE_CXX_COMPILER_LAUNCHER": "sccache"
       }
