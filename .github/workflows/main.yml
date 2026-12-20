@@ -78,7 +78,15 @@ jobs:
 
     - name: Build native code
       run: |
-        cmake --preset with-sccache -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} -DOPENCV_ARCH=${{ matrix.platform }}
+        cmake_args=(
+          --preset with-sccache
+          -DCMAKE_BUILD_TYPE=${{ matrix.build-type }}
+          -DOPENCV_ARCH=${{ matrix.platform }}
+        )
+        if [ "${{ matrix.platform }}" = "linuxarm64" ]; then
+          cmake_args+=(-DCMAKE_TOOLCHAIN_FILE=aarch64-toolchain.cmake)
+        fi
+        cmake "${cmake_args[@]}"
         cmake --build cmake_build --target install -- -j 4
 
     - name: Build and Test Java
